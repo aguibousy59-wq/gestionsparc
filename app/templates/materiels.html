@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+{% block title %}Matériels{% endblock %}
+{% block page_title %}Gestion des Matériels{% endblock %}
+
+{% block content %}
+<!-- Filtres -->
+<div class="filter-bar">
+  <form method="GET" style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;width:100%">
+    <div class="form-group" style="flex:2;min-width:200px">
+      <label class="form-label">Recherche</label>
+      <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Code, marque, modèle, N° série...">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Catégorie</label>
+      <select name="categorie" class="form-control">
+        <option value="">Toutes</option>
+        {% for cat in categories %}
+          <option value="{{ cat }}" {% if cat_filter == cat %}selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Statut</label>
+      <select name="statut" class="form-control">
+        <option value="">Tous</option>
+        {% for s in statuts %}
+          <option value="{{ s }}" {% if statut_filter == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">État</label>
+      <select name="etat" class="form-control">
+        <option value="">Tous</option>
+        {% for e in etats %}
+          <option value="{{ e }}" {% if etat_filter == e %}selected{% endif %}>{{ e }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div style="display:flex;gap:8px;padding-bottom:2px">
+      <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Filtrer</button>
+      <a href="{{ url_for('materiels') }}" class="btn btn-outline"><i class="fas fa-rotate-left"></i></a>
+    </div>
+  </form>
+</div>
+
+<!-- Actions -->
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+  <span style="font-size:13px;color:var(--text-muted)">
+    <strong style="color:var(--navy)">{{ total_count }}</strong> matériel(s) trouvé(s)
+  </span>
+  <div style="display:flex;gap:8px">
+    <a href="{{ url_for('export_materiels', categorie=cat_filter, statut=statut_filter, etat=etat_filter) }}"
+       class="btn btn-accent btn-sm">
+      <i class="fas fa-file-excel"></i> Exporter Excel
+    </a>
+    <a href="{{ url_for('ajouter_materiel') }}" class="btn btn-primary btn-sm">
+      <i class="fas fa-plus"></i> Nouveau matériel
+    </a>
+  </div>
+</div>
+
+<!-- Table -->
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Code inventaire</th>
+          <th>Catégorie</th>
+          <th>Marque / Modèle</th>
+          <th>N° Série</th>
+          <th>État</th>
+          <th>Statut</th>
+          <th>Affecté à</th>
+          <th>Localisation</th>
+          <th style="text-align:center">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in materiels %}
+        <tr>
+          <td>
+            <a href="{{ url_for('detail_materiel', id=m.id) }}" style="text-decoration:none">
+              <span class="code" style="color:var(--blue);font-weight:700">{{ m.code_inventaire }}</span>
+            </a>
+          </td>
+          <td>
+            <span style="display:inline-flex;align-items:center;gap:6px;font-size:13px">
+              {% set cat_icons = {
+                'Laptop': 'fa-laptop', 'Desktop': 'fa-desktop',
+                'Téléphone portable': 'fa-mobile-screen', 'Chargeur': 'fa-plug',
+                'Scanner': 'fa-scanner', 'Imprimante': 'fa-print',
+                'Câble HDMI': 'fa-cable-car', 'Casque': 'fa-headphones',
+                'Kit antivol': 'fa-lock', 'Sac': 'fa-bag-shopping',
+                'Clavier': 'fa-keyboard', 'Souris': 'fa-computer-mouse',
+                'Moniteur/Écran': 'fa-display', 'Webcam': 'fa-camera',
+                'Hub USB': 'fa-usb', 'Disque dur externe': 'fa-hard-drive',
+                'Clé USB': 'fa-memory', 'Routeur': 'fa-wifi',
+              } %}
+              <i class="fas {{ cat_icons.get(m.categorie, 'fa-microchip') }}"
+                 style="color:var(--blue-light);font-size:12px"></i>
+              {{ m.categorie }}
+            </span>
+          </td>
+          <td style="font-weight:600">
+            {{ m.marque or '' }}
+            {% if m.modele %}
+              <span style="font-weight:400;color:var(--text-muted)">{{ m.modele }}</span>
+            {% endif %}
+          </td>
+          <td><span class="code" style="font-size:11px;color:var(--text-muted)">{{ m.numero_serie or '—' }}</span></td>
+          <td>
+            {% if m.etat == 'Neuf' %}<span class="badge badge-teal">{{ m.etat }}</span>
+            {% elif m.etat == 'Bon état' %}<span class="badge badge-success">{{ m.etat }}</span>
+            {% elif m.etat == 'Usagé' %}<span class="badge badge-secondary">{{ m.etat }}</span>
+            {% elif m.etat == 'En panne' %}<span class="badge badge-danger">{{ m.etat }}</span>
+            {% elif m.etat == 'En maintenance' %}<span class="badge badge-warning">{{ m.etat }}</span>
+            {% else %}<span class="badge badge-secondary">{{ m.etat }}</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if m.statut == 'Disponible' %}<span class="badge badge-info">{{ m.statut }}</span>
+            {% elif m.statut == 'Attribué' %}<span class="badge badge-success">{{ m.statut }}</span>
+            {% elif m.statut == 'En réparation' %}<span class="badge badge-warning">{{ m.statut }}</span>
+            {% elif m.statut == 'Hors service' %}<span class="badge badge-danger">{{ m.statut }}</span>
+            {% else %}<span class="badge badge-secondary">{{ m.statut }}</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if m.employe %}
+              <span style="font-size:12.5px">
+                <i class="fas fa-user" style="color:var(--accent);font-size:11px"></i>
+                {{ m.employe.nom_complet }}
+              </span>
+              {% if m.employe.departement %}
+                <br><span style="font-size:10px;color:var(--text-muted)">{{ m.employe.departement }}</span>
+              {% endif %}
+            {% else %}
+              <span style="color:#cbd5e1;font-size:12px">—</span>
+            {% endif %}
+          </td>
+          <td style="font-size:12.5px;color:var(--text-muted)">{{ m.localisation or '—' }}</td>
+          <td>
+            <div style="display:flex;gap:5px;justify-content:center">
+              <a href="{{ url_for('detail_materiel', id=m.id) }}" class="btn btn-outline btn-xs" title="Détail">
+                <i class="fas fa-eye"></i>
+              </a>
+              <a href="{{ url_for('editer_materiel', id=m.id) }}" class="btn btn-outline btn-xs" title="Modifier"
+                 style="color:var(--blue)">
+                <i class="fas fa-pen"></i>
+              </a>
+              <form method="POST" action="{{ url_for('supprimer_materiel', id=m.id) }}"
+                    onsubmit="return confirm('Supprimer ce matériel ?')" style="display:inline">
+                <button type="submit" class="btn btn-xs" style="background:#fee2e2;color:#b91c1c;border:none" title="Supprimer">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="9">
+            <div class="empty-state">
+              <i class="fas fa-box-open"></i>
+              <p>Aucun matériel trouvé.</p>
+              <a href="{{ url_for('ajouter_materiel') }}" class="btn btn-primary" style="margin-top:16px">
+                <i class="fas fa-plus"></i> Ajouter le premier matériel
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  {% if total_pages > 1 %}
+  <div style="padding:16px 20px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+    <span style="font-size:12px;color:var(--text-muted)">
+      Page {{ page }} / {{ total_pages }}
+      &nbsp;·&nbsp; {{ total_count }} résultat(s)
+    </span>
+    <div class="pagination">
+      {% if page > 1 %}
+        <a href="?page={{ page-1 }}&q={{ q }}&categorie={{ cat_filter }}&statut={{ statut_filter }}&etat={{ etat_filter }}"
+           class="page-link"><i class="fas fa-chevron-left"></i></a>
+      {% endif %}
+      {% for p in range(1, total_pages+1) %}
+        {% if p == 1 or p == total_pages or (p >= page-2 and p <= page+2) %}
+          <a href="?page={{ p }}&q={{ q }}&categorie={{ cat_filter }}&statut={{ statut_filter }}&etat={{ etat_filter }}"
+             class="page-link {% if p == page %}active{% endif %}">{{ p }}</a>
+        {% elif p == page-3 or p == page+3 %}
+          <span class="page-link disabled">…</span>
+        {% endif %}
+      {% endfor %}
+      {% if page < total_pages %}
+        <a href="?page={{ page+1 }}&q={{ q }}&categorie={{ cat_filter }}&statut={{ statut_filter }}&etat={{ etat_filter }}"
+           class="page-link"><i class="fas fa-chevron-right"></i></a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}{{ mat.code_inventaire }}{% endblock %}
+{% block page_title %}Détail du matériel{% endblock %}
+
+{% block content %}
+<div style="max-width:900px">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px">
+    <div style="display:flex;align-items:center;gap:12px">
+      <a href="{{ url_for('materiels') }}" class="btn btn-outline btn-sm"><i class="fas fa-arrow-left"></i> Retour</a>
+      <div>
+        <h2 style="font-size:20px;font-weight:800;color:var(--navy)" class="code">{{ mat.code_inventaire }}</h2>
+        <p style="font-size:13px;color:var(--text-muted)">{{ mat.categorie }} — Ajouté le {{ mat.created_at.strftime('%d/%m/%Y') }}</p>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <a href="{{ url_for('editer_materiel', id=mat.id) }}" class="btn btn-primary btn-sm">
+        <i class="fas fa-pen"></i> Modifier
+      </a>
+      <form method="POST" action="{{ url_for('supprimer_materiel', id=mat.id) }}"
+            onsubmit="return confirm('Supprimer définitivement ce matériel ?')">
+        <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i> Supprimer</button>
+      </form>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px">
+    <!-- Info principale -->
+    <div class="card">
+      <div class="card-header"><h3><i class="fas fa-info-circle" style="color:var(--blue-light)"></i>&nbsp; Informations</h3></div>
+      <div class="card-body">
+        <dl style="display:grid;grid-template-columns:auto 1fr;gap:10px 20px;font-size:13.5px">
+          <dt style="color:var(--text-muted);font-weight:600;white-space:nowrap">Catégorie</dt>
+          <dd style="font-weight:600">{{ mat.categorie }}</dd>
+          <dt style="color:var(--text-muted);font-weight:600">Marque</dt>
+          <dd>{{ mat.marque or '—' }}</dd>
+          <dt style="color:var(--text-muted);font-weight:600">Modèle</dt>
+          <dd>{{ mat.modele or '—' }}</dd>
+          <dt style="color:var(--text-muted);font-weight:600">N° Série</dt>
+          <dd class="code">{{ mat.numero_serie or '—' }}</dd>
+          <dt style="color:var(--text-muted);font-weight:600">Localisation</dt>
+          <dd>{{ mat.localisation or '—' }}</dd>
+          {% if mat.description %}
+          <dt style="color:var(--text-muted);font-weight:600">Description</dt>
+          <dd>{{ mat.description }}</dd>
+          {% endif %}
+        </dl>
+      </div>
+    </div>
+
+    <!-- État & Affectation -->
+    <div class="card">
+      <div class="card-header"><h3><i class="fas fa-user" style="color:var(--accent)"></i>&nbsp; État & Affectation</h3></div>
+      <div class="card-body">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div>
+            <span style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase">État</span><br>
+            {% if mat.etat == 'Bon état' %}<span class="badge badge-success" style="font-size:13px;padding:5px 14px">{{ mat.etat }}</span>
+            {% elif mat.etat == 'Neuf' %}<span class="badge badge-teal" style="font-size:13px;padding:5px 14px">{{ mat.etat }}</span>
+            {% elif mat.etat == 'En panne' %}<span class="badge badge-danger" style="font-size:13px;padding:5px 14px">{{ mat.etat }}</span>
+            {% elif mat.etat == 'En maintenance' %}<span class="badge badge-warning" style="font-size:13px;padding:5px 14px">{{ mat.etat }}</span>
+            {% else %}<span class="badge badge-secondary" style="font-size:13px;padding:5px 14px">{{ mat.etat }}</span>
+            {% endif %}
+          </div>
+          <div>
+            <span style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase">Statut</span><br>
+            {% if mat.statut == 'Disponible' %}<span class="badge badge-info" style="font-size:13px;padding:5px 14px">{{ mat.statut }}</span>
+            {% elif mat.statut == 'Attribué' %}<span class="badge badge-success" style="font-size:13px;padding:5px 14px">{{ mat.statut }}</span>
+            {% else %}<span class="badge badge-secondary" style="font-size:13px;padding:5px 14px">{{ mat.statut }}</span>
+            {% endif %}
+          </div>
+          {% if mat.employe %}
+          <div style="background:var(--bg);border-radius:8px;padding:12px">
+            <span style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase">Affecté à</span>
+            <p style="font-size:15px;font-weight:700;color:var(--navy);margin-top:4px">
+              {{ mat.employe.nom_complet }}
+            </p>
+            <p style="font-size:12px;color:var(--text-muted)">
+              {{ mat.employe.departement or '' }}{% if mat.employe.poste %} · {{ mat.employe.poste }}{% endif %}
+            </p>
+            {% if mat.employe.email %}
+              <p style="font-size:12px;color:var(--blue)"><i class="fas fa-envelope"></i> {{ mat.employe.email }}</p>
+            {% endif %}
+          </div>
+          {% else %}
+          <div style="color:var(--text-muted);font-size:13px">
+            <i class="fas fa-user-slash"></i> Non affecté
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Acquisition -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header"><h3><i class="fas fa-receipt" style="color:var(--accent2)"></i>&nbsp; Acquisition & Garantie</h3></div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px">
+        {% macro info_field(label, value) %}
+        <div>
+          <span style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px">{{ label }}</span>
+          <p style="font-size:14px;font-weight:600;color:var(--navy);margin-top:4px">{{ value or '—' }}</p>
+        </div>
+        {% endmacro %}
+        {{ info_field('Acquisition', mat.date_acquisition.strftime('%d/%m/%Y') if mat.date_acquisition else None) }}
+        {{ info_field('Mise en service', mat.date_mise_service.strftime('%d/%m/%Y') if mat.date_mise_service else None) }}
+        {{ info_field('Fin garantie', mat.garantie_fin.strftime('%d/%m/%Y') if mat.garantie_fin else None) }}
+        {{ info_field('Valeur achat', '{:,.0f} FCFA'.format(mat.valeur_achat) if mat.valeur_achat else None) }}
+        {{ info_field('Fournisseur', mat.fournisseur) }}
+      </div>
+      {% if mat.notes %}
+      <div style="margin-top:16px;padding:12px;background:var(--bg);border-radius:8px">
+        <span style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase">Notes</span>
+        <p style="font-size:13.5px;margin-top:4px">{{ mat.notes }}</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Historique mouvements -->
+  <div class="card">
+    <div class="card-header">
+      <h3><i class="fas fa-history" style="color:var(--blue)"></i>&nbsp; Historique des mouvements</h3>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Type</th><th>De</th><th>Vers</th><th>Motif</th><th>Date</th></tr>
+        </thead>
+        <tbody>
+          {% for mv in mouvements %}
+          <tr>
+            <td>
+              {% if mv.type_mouvement == 'Attribution' %}<span class="badge badge-success">{{ mv.type_mouvement }}</span>
+              {% elif mv.type_mouvement == 'Retour' %}<span class="badge badge-info">{{ mv.type_mouvement }}</span>
+              {% elif mv.type_mouvement == 'Maintenance' %}<span class="badge badge-warning">{{ mv.type_mouvement }}</span>
+              {% else %}<span class="badge badge-secondary">{{ mv.type_mouvement }}</span>
+              {% endif %}
+            </td>
+            <td style="font-size:12.5px">
+              {% if mv.employe_source_id %}
+                {% set src = mv.materiel.mouvements[0] %}
+                {{ mv.employe_source_id }}
+              {% else %}—{% endif %}
+            </td>
+            <td style="font-size:12.5px">—</td>
+            <td style="font-size:12.5px;color:var(--text-muted)">{{ mv.motif or '—' }}</td>
+            <td style="font-size:12px;color:var(--text-muted)">{{ mv.date_mouvement.strftime('%d/%m/%Y %H:%M') }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px">Aucun mouvement enregistré</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

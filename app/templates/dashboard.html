@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block title %}Tableau de bord{% endblock %}
+{% block page_title %}Tableau de bord{% endblock %}
+
+{% block extra_css %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+  <div class="stat-card blue">
+    <div class="stat-icon"><i class="fas fa-layer-group"></i></div>
+    <div class="stat-value">{{ total }}</div>
+    <div class="stat-label">Total matériels</div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+    <div class="stat-value">{{ disponibles }}</div>
+    <div class="stat-label">Disponibles</div>
+  </div>
+  <div class="stat-card orange">
+    <div class="stat-icon"><i class="fas fa-user-check"></i></div>
+    <div class="stat-value">{{ attribues }}</div>
+    <div class="stat-label">Attribués</div>
+  </div>
+  <div class="stat-card red">
+    <div class="stat-icon"><i class="fas fa-triangle-exclamation"></i></div>
+    <div class="stat-value">{{ en_panne }}</div>
+    <div class="stat-label">En panne</div>
+  </div>
+  <div class="stat-card teal">
+    <div class="stat-icon"><i class="fas fa-users"></i></div>
+    <div class="stat-value">{{ employes }}</div>
+    <div class="stat-label">Employés</div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px">
+  <!-- Graphique par catégorie -->
+  <div class="card">
+    <div class="card-header">
+      <h3><i class="fas fa-chart-bar" style="color:var(--blue-light)"></i>&nbsp; Matériels par catégorie</h3>
+    </div>
+    <div class="card-body" style="padding:16px">
+      <canvas id="catChart" height="220"></canvas>
+    </div>
+  </div>
+
+  <!-- Graphique par état -->
+  <div class="card">
+    <div class="card-header">
+      <h3><i class="fas fa-chart-pie" style="color:var(--accent)"></i>&nbsp; Répartition par état</h3>
+    </div>
+    <div class="card-body" style="padding:16px;display:flex;align-items:center;justify-content:center">
+      <canvas id="etatChart" height="220"></canvas>
+    </div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+  <!-- Récents -->
+  <div class="card">
+    <div class="card-header">
+      <h3><i class="fas fa-clock" style="color:var(--accent2)"></i>&nbsp; Derniers ajouts</h3>
+      <a href="{{ url_for('ajouter_materiel') }}" class="btn btn-primary btn-sm">
+        <i class="fas fa-plus"></i> Ajouter
+      </a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Code</th><th>Catégorie</th><th>Marque</th><th>Statut</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in recents %}
+          <tr>
+            <td><span class="code" style="color:var(--blue)">{{ m.code_inventaire }}</span></td>
+            <td>{{ m.categorie }}</td>
+            <td>{{ m.marque or '—' }}</td>
+            <td>
+              {% if m.statut == 'Disponible' %}
+                <span class="badge badge-info">{{ m.statut }}</span>
+              {% elif m.statut == 'Attribué' %}
+                <span class="badge badge-success">{{ m.statut }}</span>
+              {% elif m.statut == 'En réparation' %}
+                <span class="badge badge-warning">{{ m.statut }}</span>
+              {% else %}
+                <span class="badge badge-danger">{{ m.statut }}</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:24px">Aucun matériel</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Mouvements récents -->
+  <div class="card">
+    <div class="card-header">
+      <h3><i class="fas fa-arrows-rotate" style="color:var(--blue)"></i>&nbsp; Derniers mouvements</h3>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Type</th><th>Matériel</th><th>Date</th></tr>
+        </thead>
+        <tbody>
+          {% for mv in derniers_mouvements %}
+          <tr>
+            <td>
+              {% if mv.type_mouvement == 'Attribution' %}
+                <span class="badge badge-success">{{ mv.type_mouvement }}</span>
+              {% elif mv.type_mouvement == 'Retour' %}
+                <span class="badge badge-info">{{ mv.type_mouvement }}</span>
+              {% elif mv.type_mouvement == 'Maintenance' %}
+                <span class="badge badge-warning">{{ mv.type_mouvement }}</span>
+              {% else %}
+                <span class="badge badge-secondary">{{ mv.type_mouvement }}</span>
+              {% endif %}
+            </td>
+            <td><span class="code" style="font-size:11px">{{ mv.materiel.code_inventaire }}</span></td>
+            <td style="font-size:12px;color:var(--text-muted)">
+              {{ mv.date_mouvement.strftime('%d/%m/%Y') }}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:24px">Aucun mouvement</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div style="padding:16px;border-top:1px solid var(--border);display:flex;gap:8px">
+      <a href="{{ url_for('export_materiels') }}" class="btn btn-accent btn-sm">
+        <i class="fas fa-file-excel"></i> Export Excel
+      </a>
+      <a href="{{ url_for('materiels') }}" class="btn btn-outline btn-sm">
+        <i class="fas fa-list"></i> Voir tout
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+fetch('/api/stats').then(r => r.json()).then(data => {
+  const colors = ['#3b82f6','#00c9a7','#f59e0b','#ef4444','#8b5cf6','#ec4899','#06b6d4','#84cc16','#f97316','#6366f1','#14b8a6','#a855f7'];
+
+  // Bar chart - catégories
+  const cats = data.categories.sort((a,b) => b.count - a.count).slice(0, 10);
+  new Chart(document.getElementById('catChart'), {
+    type: 'bar',
+    data: {
+      labels: cats.map(c => c.label),
+      datasets: [{
+        data: cats.map(c => c.count),
+        backgroundColor: colors,
+        borderRadius: 6, borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#f1f5f9' } },
+        x: { ticks: { font: { size: 10 } }, grid: { display: false } }
+      }
+    }
+  });
+
+  // Pie chart - états
+  new Chart(document.getElementById('etatChart'), {
+    type: 'doughnut',
+    data: {
+      labels: data.etats.map(e => e.label),
+      datasets: [{
+        data: data.etats.map(e => e.count),
+        backgroundColor: ['#3b82f6','#22c55e','#f59e0b','#ef4444','#8b5cf6','#94a3b8'],
+        borderWidth: 2, borderColor: '#fff',
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 10 } }
+      },
+      cutout: '65%'
+    }
+  });
+});
+</script>
+{% endblock %}

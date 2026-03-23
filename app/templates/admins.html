@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Administrateurs{% endblock %}
+{% block page_title %}Gestion des Administrateurs{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:flex-end;margin-bottom:20px">
+  <a href="{{ url_for('ajouter_admin') }}" class="btn btn-primary btn-sm">
+    <i class="fas fa-user-shield"></i> Nouvel administrateur
+  </a>
+</div>
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Identifiant</th><th>Nom complet</th><th>Email</th><th>Rôle</th><th>Dernière connexion</th><th style="text-align:center">Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for admin in admins %}
+        <tr>
+          <td><span class="code" style="color:var(--blue);font-weight:700">{{ admin.username }}</span></td>
+          <td style="font-weight:600">{{ admin.nom_complet or '—' }}</td>
+          <td style="font-size:13px;color:var(--text-muted)">{{ admin.email }}</td>
+          <td>
+            {% if admin.role == 'superadmin' %}
+              <span class="badge" style="background:#fef3c7;color:#92400e"><i class="fas fa-crown"></i> Super Admin</span>
+            {% else %}
+              <span class="badge badge-info">Admin</span>
+            {% endif %}
+          </td>
+          <td style="font-size:12px;color:var(--text-muted)">
+            {{ admin['last_login'][:16] if admin['last_login'] else 'Jamais' }}
+          </td>
+          <td style="text-align:center">
+            {% if admin.id != session.admin_id %}
+            <form method="POST" action="{{ url_for('supprimer_admin', id=admin.id) }}"
+                  onsubmit="return confirm('Supprimer cet administrateur ?')">
+              <button type="submit" class="btn btn-xs" style="background:#fee2e2;color:#b91c1c;border:none">
+                <i class="fas fa-trash"></i>
+              </button>
+            </form>
+            {% else %}
+              <span style="font-size:11px;color:#94a3b8">(vous)</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

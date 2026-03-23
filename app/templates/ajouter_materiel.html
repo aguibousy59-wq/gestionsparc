@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}Ajouter un matériel{% endblock %}
+{% block page_title %}Ajouter un matériel{% endblock %}
+
+{% block content %}
+<div style="max-width:900px">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px">
+    <a href="{{ url_for('materiels') }}" class="btn btn-outline btn-sm">
+      <i class="fas fa-arrow-left"></i> Retour
+    </a>
+    <h2 style="font-size:18px;font-weight:700;color:var(--navy)">Nouveau matériel</h2>
+  </div>
+
+  <form method="POST">
+    <!-- Identification -->
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-header">
+        <h3><i class="fas fa-tag" style="color:var(--blue-light)"></i>&nbsp; Identification</h3>
+      </div>
+      <div class="card-body">
+        <div class="form-grid form-grid-3">
+          <div class="form-group">
+            <label class="form-label">Code inventaire <span style="color:#94a3b8">(auto si vide)</span></label>
+            <input type="text" name="code_inventaire" class="form-control" placeholder="LAP-00001">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Catégorie *</label>
+            <select name="categorie" class="form-control" required>
+              <option value="">— Sélectionner —</option>
+              {% for cat in categories %}
+                <option value="{{ cat }}">{{ cat }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Numéro de série</label>
+            <input type="text" name="numero_serie" class="form-control" placeholder="SN-XXXX-XXXX">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Marque</label>
+            <input type="text" name="marque" class="form-control" placeholder="Dell, HP, Apple...">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Modèle</label>
+            <input type="text" name="modele" class="form-control" placeholder="Latitude 5420...">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Localisation</label>
+            <input type="text" name="localisation" class="form-control" placeholder="Bureau 102, Salle serveur...">
+          </div>
+        </div>
+        <div class="form-group" style="margin-top:12px">
+          <label class="form-label">Description</label>
+          <textarea name="description" class="form-control" rows="2" placeholder="Description du matériel..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- État & Affectation -->
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-header">
+        <h3><i class="fas fa-circle-dot" style="color:var(--accent)"></i>&nbsp; État & Affectation</h3>
+      </div>
+      <div class="card-body">
+        <div class="form-grid form-grid-3">
+          <div class="form-group">
+            <label class="form-label">État *</label>
+            <select name="etat" class="form-control" required>
+              {% for e in etats %}
+                <option value="{{ e }}" {% if e == 'Bon état' %}selected{% endif %}>{{ e }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Statut *</label>
+            <select name="statut" class="form-control" required>
+              {% for s in statuts %}
+                <option value="{{ s }}" {% if s == 'Disponible' %}selected{% endif %}>{{ s }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Affecté à</label>
+            <select name="employe_id" class="form-control">
+              <option value="">— Non affecté —</option>
+              {% for emp in employes %}
+                <option value="{{ emp.id }}">{{ emp.nom_complet }} {% if emp.departement %}({{ emp.departement }}){% endif %}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Acquisition -->
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-header">
+        <h3><i class="fas fa-receipt" style="color:var(--accent2)"></i>&nbsp; Acquisition & Garantie</h3>
+      </div>
+      <div class="card-body">
+        <div class="form-grid form-grid-3">
+          <div class="form-group">
+            <label class="form-label">Date d'acquisition</label>
+            <input type="date" name="date_acquisition" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Date mise en service</label>
+            <input type="date" name="date_mise_service" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Fin de garantie</label>
+            <input type="date" name="garantie_fin" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Valeur d'achat (FCFA)</label>
+            <input type="number" name="valeur_achat" class="form-control" placeholder="0" step="0.01" min="0">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Fournisseur</label>
+            <input type="text" name="fournisseur" class="form-control" placeholder="Nom du fournisseur">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notes -->
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-header">
+        <h3><i class="fas fa-note-sticky" style="color:var(--text-muted)"></i>&nbsp; Notes</h3>
+      </div>
+      <div class="card-body">
+        <textarea name="notes" class="form-control" rows="3" placeholder="Remarques, observations..."></textarea>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:12px">
+      <button type="submit" class="btn btn-primary">
+        <i class="fas fa-floppy-disk"></i> Enregistrer
+      </button>
+      <a href="{{ url_for('materiels') }}" class="btn btn-outline">Annuler</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

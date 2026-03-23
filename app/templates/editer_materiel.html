@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Modifier — {{ mat.code_inventaire }}{% endblock %}
+{% block page_title %}Modifier le matériel{% endblock %}
+
+{% block content %}
+<div style="max-width:900px">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px">
+    <a href="{{ url_for('materiels') }}" class="btn btn-outline btn-sm">
+      <i class="fas fa-arrow-left"></i> Retour
+    </a>
+    <div>
+      <h2 style="font-size:18px;font-weight:700;color:var(--navy)">
+        Modifier — <span class="code" style="color:var(--blue)">{{ mat.code_inventaire }}</span>
+      </h2>
+      <p style="font-size:12px;color:var(--text-muted)">{{ mat.categorie }} · {{ mat.marque or '' }} {{ mat.modele or '' }}</p>
+    </div>
+  </div>
+
+  <form method="POST">
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-header">
+        <h3><i class="fas fa-tag" style="color:var(--blue-light)"></i>&nbsp; Identification</h3>
+      </div>
+      <div class="card-body">
+        <div class="form-grid form-grid-3">
+          <div class="form-group">
+            <label class="form-label">Code inventaire</label>
+            <input type="text" class="form-control" value="{{ mat.code_inventaire }}" disabled
+                   style="background:#f8fafc;color:var(--text-muted)">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Catégorie *</label>
+            <select name="categorie" class="form-control" required>
+              {% for cat in categories %}
+                <option value="{{ cat }}" {% if cat == mat.categorie %}selected{% endif %}>{{ cat }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Numéro de série</label>
+            <input type="text" name="numero_serie" class="form-control" value="{{ mat.numero_serie or '' }}">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Marque</label>
+            <input type="text" name="marque" class="form-control" value="{{ mat.marque or '' }}">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Modèle</label>
+            <input type="text" name="modele" class="form-control" value="{{ mat.modele or '' }}">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Localisation</label>
+            <input type="text" name="localisation" class="form-control" value="{{ mat.localisation or '' }}">
+          </div>
+        </div>
+        <div class="form-group" style="margin-top:12px">
+          <label class="form-label">Description</label>
+          <textarea name="description" class="form-control" rows="2">{{ mat.description or '' }}</textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-header">
+        <h3><i class="fas fa-circle-dot" style="color:var(--accent)"></i>&nbsp; État & Affectation</h3>
+      </div>
+      <div class="card-body">
+        <div class="form-grid form-grid-3">
+          <div class="form-group">
+            <label class="form-label">État *</label>
+            <select name="etat" class="form-control" required>
+              {% for e in etats %}
+                <option value="{{ e }}" {% if e == mat.etat %}selected{% endif %}>{{ e }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Statut *</label>
+            <select name="statut" class="form-control" required>
+              {% for s in statuts %}
+                <option value="{{ s }}" {% if s == mat.statut %}selected{% endif %}>{{ s }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Affecté à</label>
+            <select name="employe_id" class="form-control">
+              <option value="">— Non affecté —</option>
+              {% for emp in employes %}
+                <option value="{{ emp.id }}" {% if mat.employe_id == emp.id %}selected{% endif %}>
+                  {{ emp.nom_complet }} {% if emp.departement %}({{ emp.departement }}){% endif %}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group" style="grid-column:1/-1">
+            <label class="form-label">Motif de la modification</label>
+            <input type="text" name="motif_mouvement" class="form-control" placeholder="Motif si changement d'affectation...">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-header">
+        <h3><i class="fas fa-receipt" style="color:var(--accent2)"></i>&nbsp; Acquisition & Garantie</h3>
+      </div>
+      <div class="card-body">
+        <div class="form-grid form-grid-3">
+          <div class="form-group">
+            <label class="form-label">Date d'acquisition</label>
+            <input type="date" name="date_acquisition" class="form-control"
+                   value="{{ mat.date_acquisition or '' }}">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Date mise en service</label>
+            <input type="date" name="date_mise_service" class="form-control"
+                   value="{{ mat.date_mise_service or '' }}">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Fin de garantie</label>
+            <input type="date" name="garantie_fin" class="form-control"
+                   value="{{ mat.garantie_fin or '' }}">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Valeur d'achat (FCFA)</label>
+            <input type="number" name="valeur_achat" class="form-control"
+                   value="{{ mat.valeur_achat or '' }}" step="0.01" min="0">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Fournisseur</label>
+            <input type="text" name="fournisseur" class="form-control" value="{{ mat.fournisseur or '' }}">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-header">
+        <h3><i class="fas fa-note-sticky" style="color:var(--text-muted)"></i>&nbsp; Notes</h3>
+      </div>
+      <div class="card-body">
+        <textarea name="notes" class="form-control" rows="3">{{ mat.notes or '' }}</textarea>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:12px">
+      <button type="submit" class="btn btn-primary"><i class="fas fa-floppy-disk"></i> Enregistrer</button>
+      <a href="{{ url_for('detail_materiel', id=mat.id) }}" class="btn btn-outline">Annuler</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

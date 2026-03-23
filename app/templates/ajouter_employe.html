@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Ajouter un employé{% endblock %}
+{% block page_title %}Ajouter un employé{% endblock %}
+{% block content %}
+<div style="max-width:600px">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px">
+    <a href="{{ url_for('employes') }}" class="btn btn-outline btn-sm"><i class="fas fa-arrow-left"></i> Retour</a>
+    <h2 style="font-size:18px;font-weight:700;color:var(--navy)">Nouvel employé</h2>
+  </div>
+  <form method="POST">
+    <div class="card">
+      <div class="card-body">
+        <div class="form-grid form-grid-2">
+          <div class="form-group">
+            <label class="form-label">Prénom *</label>
+            <input type="text" name="prenom" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nom *</label>
+            <input type="text" name="nom" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" name="email" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Téléphone</label>
+            <input type="text" name="telephone" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Département</label>
+            <input type="text" name="departement" class="form-control" placeholder="Direction, Finance, IT...">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Poste</label>
+            <input type="text" name="poste" class="form-control" placeholder="Chef de projet...">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px;margin-top:16px">
+      <button type="submit" class="btn btn-primary"><i class="fas fa-floppy-disk"></i> Enregistrer</button>
+      <a href="{{ url_for('employes') }}" class="btn btn-outline">Annuler</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

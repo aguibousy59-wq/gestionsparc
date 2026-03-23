@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Employés{% endblock %}
+{% block page_title %}Gestion des Employés{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+  <form method="GET" style="display:flex;gap:10px;align-items:center">
+    <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Rechercher un employé..." style="width:280px">
+    <button type="submit" class="btn btn-outline"><i class="fas fa-search"></i></button>
+    {% if q %}<a href="{{ url_for('employes') }}" class="btn btn-outline"><i class="fas fa-times"></i></a>{% endif %}
+  </form>
+  <div style="display:flex;gap:8px">
+    <a href="{{ url_for('export_employes') }}" class="btn btn-accent btn-sm">
+      <i class="fas fa-file-excel"></i> Exporter Excel
+    </a>
+    <a href="{{ url_for('ajouter_employe') }}" class="btn btn-primary btn-sm">
+      <i class="fas fa-user-plus"></i> Nouvel employé
+    </a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Nom & Prénom</th>
+          <th>Email</th>
+          <th>Téléphone</th>
+          <th>Département</th>
+          <th>Poste</th>
+          <th style="text-align:center">Matériels</th>
+          <th style="text-align:center">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for emp in employes %}
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--accent));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:14px;flex-shrink:0">
+                {{ emp.prenom[0].upper() }}
+              </div>
+              <div>
+                <strong style="font-size:14px;color:var(--navy)">{{ emp.nom_complet }}</strong>
+              </div>
+            </div>
+          </td>
+          <td style="font-size:13px;color:var(--blue)">
+            {% if emp.email %}<a href="mailto:{{ emp.email }}" style="color:var(--blue);text-decoration:none">{{ emp.email }}</a>
+            {% else %}—{% endif %}
+          </td>
+          <td style="font-size:13px">{{ emp.telephone or '—' }}</td>
+          <td>
+            {% if emp.departement %}
+              <span class="badge badge-info">{{ emp.departement }}</span>
+            {% else %}—{% endif %}
+          </td>
+          <td style="font-size:13px;color:var(--text-muted)">{{ emp.poste or '—' }}</td>
+          <td style="text-align:center">
+            {% if emp.materiels|length > 0 %}
+              <span style="background:var(--navy);color:white;padding:2px 10px;border-radius:20px;font-size:12px;font-weight:700">
+                {{ emp.materiels|length }}
+              </span>
+            {% else %}
+              <span style="color:#cbd5e1;font-size:12px">0</span>
+            {% endif %}
+          </td>
+          <td>
+            <div style="display:flex;gap:5px;justify-content:center">
+              <form method="POST" action="{{ url_for('supprimer_employe', id=emp.id) }}"
+                    onsubmit="return confirm('Supprimer {{ emp.nom_complet }} ? Ses matériels seront désaffectés.')">
+                <button type="submit" class="btn btn-xs" style="background:#fee2e2;color:#b91c1c;border:none">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="7">
+            <div class="empty-state">
+              <i class="fas fa-users"></i>
+              <p>Aucun employé trouvé.</p>
+              <a href="{{ url_for('ajouter_employe') }}" class="btn btn-primary" style="margin-top:16px">
+                <i class="fas fa-user-plus"></i> Ajouter un employé
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

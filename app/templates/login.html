@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connexion — GestiMat</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root {
+      --navy: #0f2340; --navy-mid: #1a3a5c; --blue: #1e5fa8;
+      --blue-light: #3b82f6; --accent: #00c9a7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--navy);
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+    /* Animated background */
+    body::before {
+      content: '';
+      position: absolute; top: -50%; left: -50%;
+      width: 200%; height: 200%;
+      background: radial-gradient(ellipse at 20% 50%, rgba(30,95,168,0.3) 0%, transparent 60%),
+                  radial-gradient(ellipse at 80% 20%, rgba(0,201,167,0.2) 0%, transparent 50%),
+                  radial-gradient(ellipse at 60% 80%, rgba(59,130,246,0.15) 0%, transparent 50%);
+      animation: bgMove 12s ease-in-out infinite alternate;
+    }
+    @keyframes bgMove {
+      0% { transform: translate(0,0) rotate(0deg); }
+      100% { transform: translate(3%,2%) rotate(2deg); }
+    }
+    /* Grid pattern */
+    body::after {
+      content: '';
+      position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .login-wrapper {
+      position: relative; z-index: 10;
+      display: flex; gap: 0; width: 900px; max-width: 95vw;
+      border-radius: 20px; overflow: hidden;
+      box-shadow: 0 40px 100px rgba(0,0,0,0.5);
+    }
+    .login-left {
+      flex: 1; background: linear-gradient(140deg, #1a3a5c, #0f2340);
+      padding: 48px 40px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--blue-light));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; color: white;
+      box-shadow: 0 8px 24px rgba(0,201,167,0.3);
+    }
+    .brand-text strong { font-size: 22px; font-weight: 800; color: white; display: block; }
+    .brand-text span { font-size: 11px; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 2px; }
+
+    .features { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 32px 0; }
+    .features h2 { font-size: 26px; font-weight: 800; color: white; line-height: 1.2; margin-bottom: 8px; }
+    .features p { font-size: 13px; color: rgba(255,255,255,0.45); margin-bottom: 32px; }
+
+    .feature-list { display: flex; flex-direction: column; gap: 16px; }
+    .feature-item { display: flex; align-items: center; gap: 14px; }
+    .feature-dot {
+      width: 36px; height: 36px; border-radius: 8px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px;
+    }
+    .feature-dot.green { background: rgba(0,201,167,0.15); color: var(--accent); }
+    .feature-dot.blue { background: rgba(59,130,246,0.15); color: var(--blue-light); }
+    .feature-dot.orange { background: rgba(245,158,11,0.15); color: #f59e0b; }
+    .feature-item p { font-size: 13px; color: rgba(255,255,255,0.6); line-height: 1.4; }
+    .feature-item strong { color: rgba(255,255,255,0.85); font-size: 13.5px; display: block; }
+
+    .footer-note { font-size: 11px; color: rgba(255,255,255,0.2); }
+
+    .login-right {
+      width: 380px; background: white;
+      padding: 48px 40px; display: flex; flex-direction: column; justify-content: center;
+    }
+    .login-right h2 { font-size: 24px; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
+    .login-right p { font-size: 13px; color: #94a3b8; margin-bottom: 32px; }
+
+    .form-group { margin-bottom: 18px; }
+    .form-label { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.8px; display: block; margin-bottom: 8px; }
+    .input-wrap { position: relative; }
+    .input-icon {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      color: #94a3b8; font-size: 14px;
+    }
+    .form-input {
+      width: 100%; padding: 12px 14px 12px 42px;
+      border: 1.5px solid #e2e8f0; border-radius: 10px;
+      font-size: 14px; font-family: inherit; color: var(--navy);
+      outline: none; transition: all 0.2s; background: #f8fafc;
+    }
+    .form-input:focus { border-color: var(--blue-light); background: white; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
+    .toggle-pass {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      color: #94a3b8; cursor: pointer; font-size: 14px;
+    }
+    .btn-login {
+      width: 100%; padding: 13px; background: linear-gradient(135deg, var(--blue), var(--navy-mid));
+      color: white; border: none; border-radius: 10px;
+      font-size: 15px; font-weight: 700; cursor: pointer;
+      font-family: inherit; transition: all 0.2s; margin-top: 8px;
+    }
+    .btn-login:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(30,95,168,0.35); }
+    .btn-login:active { transform: translateY(0); }
+
+    .alert { padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 8px; }
+    .alert-danger { background: #fee2e2; color: #b91c1c; border-left: 3px solid #ef4444; }
+
+    .hint-box {
+      margin-top: 24px; padding: 12px 16px;
+      background: #f0fdf4; border-radius: 8px;
+      border: 1px solid #bbf7d0; font-size: 12px; color: #15803d;
+    }
+    .hint-box strong { display: block; margin-bottom: 2px; }
+
+    @media (max-width: 700px) {
+      .login-left { display: none; }
+      .login-right { width: 100%; padding: 40px 28px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-wrapper">
+    <div class="login-left">
+      <div class="brand">
+        <div class="brand-icon"><i class="fas fa-server"></i></div>
+        <div class="brand-text">
+          <strong>GestiMat</strong>
+          <span>Gestion Informatique</span>
+        </div>
+      </div>
+
+      <div class="features">
+        <h2>Gérez votre parc informatique efficacement</h2>
+        <p>Suivi complet de vos équipements, de leur attribution et de leur état.</p>
+        <div class="feature-list">
+          <div class="feature-item">
+            <div class="feature-dot green"><i class="fas fa-laptop"></i></div>
+            <div>
+              <strong>Inventaire complet</strong>
+              <p>Laptops, desktops, téléphones, imprimantes et plus encore</p>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-dot blue"><i class="fas fa-users"></i></div>
+            <div>
+              <strong>Attribution par employé</strong>
+              <p>Suivi des affectations et historique des mouvements</p>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-dot orange"><i class="fas fa-file-excel"></i></div>
+            <div>
+              <strong>Exports Excel avancés</strong>
+              <p>Rapports formatés avec tableaux de synthèse</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="footer-note">© 2024 GestiMat — Système de gestion du parc informatique</p>
+    </div>
+
+    <div class="login-right">
+      <h2>Connexion</h2>
+      <p>Accès réservé aux administrateurs</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">
+            <i class="fas fa-exclamation-circle"></i> {{ message }}
+          </div>
+        {% endfor %}
+      {% endwith %}
+
+      <form method="POST">
+        <div class="form-group">
+          <label class="form-label">Identifiant</label>
+          <div class="input-wrap">
+            <i class="fas fa-user input-icon"></i>
+            <input type="text" name="username" class="form-input" placeholder="Votre identifiant" required autofocus>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mot de passe</label>
+          <div class="input-wrap">
+            <i class="fas fa-lock input-icon"></i>
+            <input type="password" name="password" id="password" class="form-input" placeholder="••••••••" required>
+            <span class="toggle-pass" onclick="togglePass()"><i class="fas fa-eye" id="eye-icon"></i></span>
+          </div>
+        </div>
+        <button type="submit" class="btn-login">
+          <i class="fas fa-right-to-bracket"></i>&nbsp; Se connecter
+        </button>
+      </form>
+
+      <div class="hint-box">
+        <strong><i class="fas fa-info-circle"></i> Compte par défaut</strong>
+        Identifiant : <code>admin</code> &nbsp;|&nbsp; Mot de passe : <code>Admin@2024</code>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function togglePass() {
+      const inp = document.getElementById('password');
+      const icon = document.getElementById('eye-icon');
+      if (inp.type === 'password') {
+        inp.type = 'text'; icon.className = 'fas fa-eye-slash';
+      } else {
+        inp.type = 'password'; icon.className = 'fas fa-eye';
+      }
+    }
+  </script>
+</body>
+</html>
