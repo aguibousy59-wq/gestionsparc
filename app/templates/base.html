@@ -302,6 +302,15 @@
     .page-link.active { background: var(--blue); color: white; border-color: var(--blue); }
     .page-link.disabled { color: var(--text-muted); pointer-events: none; }
 
+    .app-footer {
+      background: #f9fafb;
+      border-top: 1px solid var(--border);
+      padding: 12px 32px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
     /* MONO code */
     .code { font-family: 'Space Mono', monospace; font-size: 12px; }
 
@@ -434,6 +443,12 @@
     <div class="content">
       {% block content %}{% endblock %}
     </div>
+
+    <footer class="app-footer">
+      <div class="content-footer">© 2026 GestiMat — Système de gestion du parc informatique</div>
+      <div class="content-footer">© 2026 copyright by Aguibou sy</div>
+
+    </footer>
   </main>
 
   <script>
